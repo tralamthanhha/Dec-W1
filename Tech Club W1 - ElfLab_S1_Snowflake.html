@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Elf Lab · S1 Snowflake Factory</title>
+<style>
+:root{--green:#1f6f4a;--green2:#2e8b5e;--red:#c8323c;--gold:#e8b04b;--navy:#0e2a47;--ink:#1d2733;--snow:#eaf3fa;--muted:#5f6d7b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--snow);
+  background-image:radial-gradient(#ffffff 1.6px,transparent 1.8px),radial-gradient(#ffffff 1.2px,transparent 1.4px);
+  background-size:46px 46px,29px 29px;background-position:0 0,13px 21px}
+button{font-family:inherit}
+.en{display:block;font-size:.7em;font-weight:600;opacity:.72;font-style:italic;line-height:1.15}
+.star{color:var(--gold)}
+
+/* header */
+header{height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(90deg,var(--green),#174f36);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:.2px;cursor:pointer}
+.brand svg{width:36px;height:36px}
+.brand small{display:block;font-weight:600;font-size:12px;opacity:.85;letter-spacing:0}
+.hbtns{margin-left:auto;display:flex;gap:8px}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:5px 14px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.1;text-align:center}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+.hbtn .en{font-size:10.5px}
+main{height:calc(100vh - 60px);position:relative;overflow:auto}
+.screen{display:none;min-height:100%}
+.screen.active{display:block}
+
+/* home */
+.home{max-width:1120px;margin:0 auto;padding:34px 24px;text-align:center}
+.kicker{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:999px;padding:5px 16px;font-size:14px}
+.home h1{font-size:46px;margin:.25em 0 0;color:var(--green);line-height:1.05}
+.home h1 .en{font-size:24px;color:var(--red);margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
+.card{background:#fff;border-radius:24px;padding:22px 16px 20px;box-shadow:0 6px 22px rgba(14,42,71,.13);cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s;user-select:none}
+.card:hover{transform:translateY(-5px);border-color:var(--gold)}
+.card canvas{width:130px;height:130px;border-radius:50%}
+.card .fold{height:130px;width:auto;max-width:100%;display:block;margin:0 auto}
+.card.start{border-color:var(--red)}
+.card .t{font-size:22px;font-weight:800;margin-top:10px}
+.card .t .en{font-size:15px}
+.card .d{color:var(--muted);font-size:14.5px;margin-top:10px;font-weight:600}
+.card .d .en{font-size:12.5px}
+.count{display:inline-block;margin-top:10px;background:#eef6f1;color:var(--green);border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px}
+
+/* maker */
+.maker{display:flex;gap:14px;padding:14px 16px;align-items:flex-start;justify-content:center}
+.panel{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(14,42,71,.11);padding:12px}
+.ptitle{font-weight:800;font-size:16px;margin:0 0 8px;color:var(--green)}
+.ptitle .en{font-size:12px;color:var(--ink)}
+.tools{width:156px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:12.5px;font-weight:800;color:var(--muted);margin-top:2px}
+.lbl .en{display:inline;font-size:11px;margin-left:3px}
+.shapes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tbtn{border:2px solid #dbe5ee;background:#f7fafc;border-radius:12px;padding:5px 2px 4px;cursor:pointer;font-size:12px;font-weight:800;color:var(--ink);line-height:1.1}
+.tbtn:hover{border-color:#b8c8d6}
+.tbtn svg{width:32px;height:32px;display:block;margin:0 auto 2px}
+.tbtn .en{font-size:10px}
+.tbtn.on{border-color:var(--red);background:#fff1f2}
+.tbtn.free{grid-column:1/3}
+.seg{display:flex;gap:5px}
+.seg .tbtn{flex:1;font-size:15px;padding:6px 0}
+.wedgeWrap{display:flex;flex-direction:column;align-items:center}
+#wedge{height:calc(100vh - 214px);max-height:640px;min-height:380px;width:auto;aspect-ratio:600/1000;touch-action:none;cursor:crosshair;display:block;border-radius:12px;
+  background:#e9f1f7;background-image:linear-gradient(#dfe9f1 1px,transparent 1px),linear-gradient(90deg,#dfe9f1 1px,transparent 1px);background-size:24px 24px}
+.tip{font-size:12.5px;color:var(--muted);font-weight:700;max-width:380px;text-align:center;margin-top:7px}
+.tip .en{font-size:11px}
+.flakeWrap{display:flex;flex-direction:column;align-items:center}
+#flake{width:min(38vw,calc(100vh - 310px));min-width:300px;max-width:600px;aspect-ratio:1;height:auto;display:block;border-radius:16px}
+.row{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap;justify-content:center}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #cdd7e0;cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--red)}
+.btn{border:0;border-radius:14px;padding:9px 18px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;background:var(--green);line-height:1.1;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.btn:hover{filter:brightness(1.08)}
+.btn .en{font-size:11px}
+.btn.red{background:var(--red)}
+.btn.gold{background:var(--gold);color:#3b2a05}
+.btn.ghost{background:#eef3f7;color:var(--ink);box-shadow:none;border:2px solid #d6e0e8}
+.targetPanel{width:220px;text-align:center}
+#targetCv{width:180px;height:180px;border-radius:50%;display:block;margin:6px auto}
+.targetPanel .btn{width:100%;margin-top:8px}
+.tname{font-weight:800;font-size:17px}
+.tname .en{font-size:12px}
+.note{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:6px}
+.note .en{font-size:11px}
+
+/* detective list */
+.det{max-width:1120px;margin:0 auto;padding:24px}
+.det h2{margin:0;color:var(--green);font-size:32px}
+.det h2 .en{font-size:18px;color:var(--red)}
+.det .sub{font-weight:700;color:var(--muted);margin-top:6px}
+.det .sub .en{font-size:13px}
+.lvl{margin-top:20px}
+.lvl h3{margin:0 0 10px;font-size:20px}
+.lvl h3 .en{display:inline;font-size:14px;margin-left:6px}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tcard{background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(14,42,71,.11);cursor:pointer;text-align:center;border:3px solid transparent;transition:.15s}
+.tcard:hover{border-color:var(--gold);transform:translateY(-3px)}
+.tcard canvas{width:150px;height:150px;border-radius:50%}
+.tcard .tname{font-size:15px}
+
+/* storm */
+#storm{position:relative;height:100%;min-height:0;overflow:hidden}
+#storm.active{display:block}
+#stormCv{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.stormTitle{position:absolute;top:14px;left:0;right:0;text-align:center;color:#fff;font-size:30px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}
+.stormTitle .en{font-size:15px}
+.stormUI{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,255,255,.93);border-radius:16px;padding:10px 16px;display:flex;gap:18px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap}
+.stormUI label{font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px}
+.stormUI label .en{display:inline;font-size:11px}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(14,42,71,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:18px;max-width:780px;width:92vw;max-height:86vh;overflow:auto;padding:22px 28px;position:relative;line-height:1.45}
+.mbox h2{margin:0 0 10px;color:var(--green)}
+.mbox h3{margin:16px 0 6px;color:var(--red);font-size:17px}
+.mbox table{border-collapse:collapse;width:100%;font-size:14px}
+.mbox td,.mbox th{border:1px solid #dde5ec;padding:6px 8px;vertical-align:top;text-align:left}
+.mbox th{background:#f2f7f4}
+.mbox ul{margin:4px 0;padding-left:20px}
+.mbox li{margin:3px 0}
+.close{position:absolute;top:12px;right:14px}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%) translateY(-20px);background:var(--green);color:#fff;font-weight:800;padding:10px 20px;border-radius:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .en{font-size:12px}
+
+@media (max-width:1180px){.maker{flex-wrap:wrap}.cards,.tgrid{grid-template-columns:1fr 1fr}}
+
+/* how-to */
+.how{max-width:1200px;margin:0 auto;padding:16px 24px;height:calc(100vh - 60px);display:flex;flex-direction:column}
+.howCard{flex:1;min-height:0;background:#fff;border-radius:24px;box-shadow:0 6px 22px rgba(14,42,71,.13);display:grid;grid-template-columns:1.1fr 1fr;gap:26px;padding:22px 30px;align-items:center;overflow:auto}
+.howVis{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.howVis svg.fold{width:100%;max-width:520px;max-height:calc(100vh - 240px)}
+.howVis canvas.sym{width:min(100%,calc(100vh - 300px),480px);aspect-ratio:1;height:auto;border-radius:50%}
+.howTxt .stepno{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:3px 14px;font-weight:800;font-size:14px}
+.howTxt h2{font-size:32px;line-height:1.15;color:var(--green);margin:10px 0 8px}
+.howTxt h2 .en{font-size:18px;color:var(--ink);margin-top:4px}
+.howTxt p{font-size:19px;font-weight:600;line-height:1.45;margin:10px 0}
+.howTxt p .en{font-size:14.5px;margin-top:3px}
+.howTxt.small h2{font-size:28px}
+.howTxt.small p{font-size:16.5px;margin:5px 0}
+.howTxt.small .blk{padding:6px 12px}
+.safety{background:#fff6e0;border-left:5px solid var(--gold);padding:8px 12px;border-radius:10px;font-weight:700;font-size:15px;margin-top:10px}
+.safety .en{font-size:12.5px}
+.howNav{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.dots{display:flex;gap:9px}
+.dots span{width:13px;height:13px;border-radius:50%;background:#cdd7e0;cursor:pointer}
+.dots span.on{background:var(--red);transform:scale(1.25)}
+.counter{font-size:21px;font-weight:800;color:var(--red)}
+.counter .en{display:inline;font-size:14px;margin-left:6px}
+.blocks{font-weight:800;font-size:17px;color:#fff;user-select:none;max-width:420px}
+.blk{border-radius:10px;padding:8px 12px;line-height:1.15}
+.blk .en{font-size:12px;opacity:.9}
+.blk.loop{background:#e8952f;padding:10px 12px 12px;box-shadow:0 3px 0 #b8701d}
+.blk.loop select{font:inherit;font-size:17px;border-radius:8px;border:0;padding:1px 4px;margin:0 4px}
+.blk.loop .inner{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:6px}
+.blk.s{background:#3f7fd1;box-shadow:0 3px 0 #2c5e9e;transition:.15s}
+.blk.s.on{background:#e8b04b;color:#3b2a05;box-shadow:0 0 0 3px #fff,0 0 0 6px #e8b04b;transform:translateX(6px)}
+.blk.s.on .en{color:#3b2a05}
+.patterns{display:grid;gap:12px;width:100%;max-width:560px}
+.pat{background:#f5f9fc;border-radius:16px;padding:10px 14px;text-align:left;font-weight:800;font-size:16px}
+.pat svg{width:100%;height:64px;display:block;margin-bottom:4px}
+.pat .en{font-size:12px}
+
+/* print */
+#printArea{display:none}
+.pp{font-family:Arial,"Segoe UI",sans-serif;color:#000}
+.pp h1{font-size:22px;margin:0 0 2px}
+.pp h1 .en{font-size:14px;font-weight:600;font-style:italic}
+.pp .meta{font-size:12px;margin-bottom:10px;display:flex;justify-content:space-between}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{border:1.5px solid #000;border-radius:10px;padding:8px;text-align:center}
+.step .num{font-weight:800;font-size:18px;text-align:left}
+.step svg{width:100%;height:auto;max-height:150px}
+.step .cap{font-size:12.5px;font-weight:700;margin-top:4px}
+.step .cap .en{font-size:11px;opacity:1;font-weight:500}
+.step6{display:flex;align-items:center;justify-content:center;gap:6px;height:150px}
+.step6 img{max-height:140px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pcell{border:1.5px solid #000;border-radius:10px;padding:6px;text-align:center;font-size:12px;font-weight:700}
+.pcell img{width:100%;max-width:200px;display:block;margin:0 auto}
+.pcell .en{font-size:10.5px;font-weight:500}
+.pnote{font-size:12px;margin-top:10px}
+@media print{
+  @page{size:A4;margin:11mm}
+  html,body{height:auto;background:#fff!important;background-image:none!important}
+  header,main,.modal,.toast{display:none!important}
+  #printArea{display:block}
+  .pp{page-break-after:always;break-after:page}
+  .pp:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" data-go="home" title="Home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 30 L21 5 Q29 3 33 14 L31 30 Z" fill="#c8323c"/><path d="M15 18 L27 18" stroke="#e8b04b" stroke-width="2.5"/><rect x="5" y="27" width="30" height="8" rx="4" fill="#fff"/><circle cx="33.5" cy="15" r="4.2" fill="#e8b04b"/></svg>
+    <div>The Elf Lab<small>Tech Club · S1 Snowflake Factory</small></div>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" data-go="home">Trang chủ<span class="en">Home</span></button>
+    <button class="hbtn" id="btnPrint">In phiếu<span class="en">Print</span></button>
+    <button class="hbtn" id="btnTrainer">Trainer<span class="en">Hướng dẫn</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="screen active" id="home">
+    <div class="home">
+      <span class="kicker">The Elf Lab · S1</span>
+      <h1>Xưởng Bông Tuyết<span class="en">Snowflake Factory</span></h1>
+      <div class="cards">
+        <div class="card start" data-go="howto">
+          <div id="cardHow"></div>
+          <div class="t">Cách làm bông tuyết<span class="en">How to make one</span></div>
+          <div class="d">Gấp, cắt và khám phá bí mật lặp lại!<span class="en">Fold, cut and discover the repeating secret!</span></div>
+          <span class="count" style="background:#fff1f2;color:var(--red)">Bắt đầu ở đây · Start here</span>
+        </div>
+        <div class="card" data-go="maker">
+          <canvas id="th1" width="300" height="300"></canvas>
+          <div class="t">Làm bông tuyết<span class="en">Make a snowflake</span></div>
+          <div class="d">Chạm để cắt giấy, xem bông tuyết hiện ra!<span class="en">Tap to cut the paper and watch your flake appear!</span></div>
+        </div>
+        <div class="card" data-go="detective">
+          <canvas id="th2" width="300" height="300"></canvas>
+          <div class="t">Thám tử bông tuyết <span class="star">★</span><span class="en">Snowflake Detective ★</span></div>
+          <div class="d">Nhìn mẫu, đoán đường cắt!<span class="en">Study the pattern, work out the cuts!</span></div>
+        </div>
+        <div class="card" data-go="storm">
+          <canvas id="th3" width="300" height="300"></canvas>
+          <div class="t">Bão tuyết<span class="en">Snowstorm</span></div>
+          <div class="d">Xem bông tuyết của cả nhóm cùng rơi!<span class="en">Watch everyone's flakes fall together!</span></div>
+          <span class="count" id="homeCount">0 bông tuyết · 0 flakes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW-TO -->
+  <section class="screen" id="howto">
+    <div class="how">
+      <div class="howCard"><div class="howVis" id="howVis"></div><div class="howTxt" id="howTxt"></div></div>
+      <div class="howNav">
+        <button class="btn ghost" id="howPrev">← Trước<span class="en">Back</span></button>
+        <div class="dots" id="howDots"></div>
+        <button class="btn red" id="howNext">Tiếp →<span class="en">Next</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAKER -->
+  <section class="screen" id="maker">
+    <div class="maker">
+      <div class="panel tools">
+        <div class="lbl">Hình cắt<span class="en">Shapes</span></div>
+        <div class="shapes" id="shapeTools"></div>
+        <div class="lbl">Cỡ<span class="en">Size</span></div>
+        <div class="seg" id="sizeTools">
+          <button class="tbtn" data-size="S">S</button>
+          <button class="tbtn on" data-size="M">M</button>
+          <button class="tbtn" data-size="L">L</button>
+        </div>
+        <button class="tbtn" id="btnRotate"><svg viewBox="0 0 40 40"><path d="M30 20a10 10 0 1 1-4-8" fill="none" stroke="#1d2733" stroke-width="3.2" stroke-linecap="round"/><path d="M27 5 L28 13 L20 13" fill="none" stroke="#1d2733" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Xoay hình<span class="en">Rotate</span></button>
+        <div class="seg">
+          <button class="tbtn" id="btnUndo" style="font-size:12px">↶ Hoàn tác<span class="en">Undo</span></button>
+          <button class="tbtn" id="btnNew" style="font-size:12px">Giấy mới<span class="en">New paper</span></button>
+        </div>
+      </div>
+
+      <div class="panel wedgeWrap">
+        <div class="ptitle">1 · Giấy gấp <span class="en">Folded paper</span></div>
+        <canvas id="wedge" width="600" height="1000"></canvas>
+        <div class="tip" id="wedgeTip">Chạm vào giấy để cắt. Cắt trên nếp gấp (cạnh trái) tạo hình đối xứng!<span class="en">Tap the paper to cut. Cuts on the fold (left edge) come out symmetric!</span></div>
+      </div>
+
+      <div class="panel flakeWrap">
+        <div class="ptitle">2 · Bông tuyết của em <span class="en">Your snowflake</span></div>
+        <canvas id="flake" width="900" height="900"></canvas>
+        <div class="row"><span class="lbl">Màu<span class="en">Color</span></span><span id="colorRow" class="row" style="margin:0"></span></div>
+        <div class="row"><span class="lbl">Nền<span class="en">Background</span></span><span id="bgRow" class="row" style="margin:0"></span></div>
+        <div class="row">
+          <button class="btn red" id="btnSave">Thêm vào bão tuyết<span class="en">Add to the snowstorm</span></button>
+          <button class="btn ghost" id="btnDownload">Tải ảnh PNG<span class="en">Download PNG</span></button>
+        </div>
+      </div>
+
+      <div class="panel targetPanel" id="targetPanel" hidden>
+        <div class="ptitle">Mẫu cần tìm <span class="en">Target</span></div>
+        <div class="star" id="tStars" style="font-size:20px"></div>
+        <canvas id="targetCv" width="420" height="420"></canvas>
+        <div class="tname" id="tName"></div>
+        <div class="note">So sánh hai bông tuyết. Giống chưa nhỉ?<span class="en">Compare the two flakes. How close are they?</span></div>
+        <button class="btn gold" id="btnHint">Gợi ý<span class="en">Hint</span></button>
+        <button class="btn ghost" id="btnOther">Mẫu khác<span class="en">Other targets</span></button>
+        <button class="btn ghost" id="btnExit">Thoát thử thách<span class="en">Exit challenge</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETECTIVE LIST -->
+  <section class="screen" id="detective">
+    <div class="det">
+      <h2>Thám tử bông tuyết <span class="star">★</span><span class="en">Snowflake Detective ★</span></h2>
+      <div class="sub">Chọn một mẫu. Nhìn thật kỹ, cắt trên giấy thật, rồi thử lại trên máy!<span class="en">Pick a target. Look closely, cut it on real paper, then try it on screen!</span></div>
+      <div id="detList"></div>
+    </div>
+  </section>
+
+  <!-- STORM -->
+  <section class="screen" id="storm">
+    <canvas id="stormCv"></canvas>
+    <div class="stormTitle" id="stormTitle">Bão tuyết của chúng mình<span class="en">Our snowstorm · tap to make a gust!</span></div>
+    <div class="stormUI">
+      <label>Gió<span class="en">Wind</span><input type="range" id="wind" min="-3" max="3" step="0.1" value="0.4"></label>
+      <label>Tuyết<span class="en">Snow</span><input type="range" id="amount" min="10" max="160" step="1" value="60"></label>
+      <button class="btn ghost" id="btnFull">Toàn màn hình<span class="en">Full screen</span></button>
+      <button class="btn red" data-go="maker">Làm thêm<span class="en">Make another</span></button>
+    </div>
+  </section>
+</main>
+
+<!-- TRAINER MODAL -->
+<div class="modal" id="trainer">
+  <div class="mbox">
+    <button class="btn ghost close" id="btnCloseTrainer">Đóng</button>
+    <h2>Hướng dẫn Trainer · S1 Snowflake Factory (60 phút)</h2>
+    <table>
+      <tr><th style="width:90px">Thời gian</th><th>Hoạt động</th></tr>
+      <tr><td>0–5</td><td><b>Khởi động:</b> mở <i>Bão tuyết</i> trên máy chiếu và kể chuyện: "Phòng Lab của các chú Elf cần thật nhiều bông tuyết cho Giáng sinh!"</td></tr>
+      <tr><td>5–25</td><td><b>Bàn thủ công:</b> chiếu <i>Cách làm bông tuyết</i> (bước 1–6, dùng phím ← → để chuyển trang) và gấp cùng HS; HS cắt, mở ra, tô màu. Khi các bạn đã mở bông tuyết, chiếu 3 trang cuối (<i>Bí mật · Vòng lặp · Quanh em</i>, 3–5 phút): 1 lần cắt → 12 hình, và vòng lặp "lặp lại 6 lần".</td></tr>
+      <tr><td>25–50</td><td><b>Laptop:</b> <i>Làm bông tuyết</i>. HS lớn chọn thêm <i>Thám tử bông tuyết ★</i> và <i>Kéo tự do ★</i>.</td></tr>
+      <tr><td>50–60</td><td><b>Khoe sản phẩm:</b> treo bông tuyết giấy quanh lớp, bật <i>Bão tuyết</i> để xem bông tuyết trên máy cùng rơi.</td></tr>
+    </table>
+    <h3>Chọn chế độ (trainer quyết định tại lớp)</h3>
+    <ul>
+      <li><b>Cá nhân:</b> mỗi bạn làm một bông tuyết giấy và một bông tuyết trên máy.</li>
+      <li><b>Cặp – Twin Flakes (Big Elf + Little Elf):</b> bạn nhỏ dẫn phần giấy, bạn lớn dẫn phần máy, đổi vai giữa giờ. Một bạn cắt trên máy, một bạn chọn màu và cỡ; cùng thử làm bông tuyết giấy giống bông tuyết trên máy.</li>
+      <li><b>Cặp HS lớn – Describe &amp; Cut:</b> một bạn nhìn mẫu Thám tử trên màn hình và mô tả ("cắt một tam giác nhỏ gần đỉnh!"), bạn kia cắt giấy mà không nhìn màn hình, rồi đổi vai.</li>
+      <li><b>Nhóm 3–4 – Blizzard Wall:</b> ghép bông tuyết giấy thành một bức tranh tuyết lớn; mọi bông tuyết làm trên máy của nhóm cùng rơi trong <i>Bão tuyết</i>.</li>
+    </ul>
+    <h3>Thám tử bông tuyết ★</h3>
+    <ul>
+      <li>9 mẫu, 3 mức: ★ dễ · ★★ vừa · ★★★ khó. Mẫu nào cũng cắt được bằng cách gấp 6 cánh.</li>
+      <li>Nút <b>Gợi ý</b> hiện đường cắt trên giấy gấp. In <i>Phiếu mẫu</i> và trang <i>Gợi ý cho Trainer</i> bằng nút <b>In phiếu</b>.</li>
+      <li>Không chấm điểm: khen bạn làm giống nhất và cả "bản lỗi" vui nhất.</li>
+    </ul>
+    <h3>Chuẩn bị</h3>
+    <ul>
+      <li>Giấy vuông (cắt từ A4, khoảng 20×20 cm), kéo an toàn, bút sáp màu, băng dính hoặc dây để treo.</li>
+      <li>In (đen trắng, để rời, không bấm ghim): <i>Hướng dẫn gấp</i> (1 tờ/bàn), <i>Phiếu mẫu Thám tử</i> (1 tờ/nhóm HS lớn), <i>Gợi ý cho Trainer</i>.</li>
+    </ul>
+    <h3>Mẹo</h3>
+    <ul>
+      <li>Bé 6–7 tuổi: trainer gấp sẵn đến bước 4, bé chỉ cắt và mở ra.</li>
+      <li>Nhắc các bạn: không cắt hết cạnh nếp gấp, nếu không bông tuyết sẽ rời thành nhiều mảnh.</li>
+      <li>Trên máy, mảnh giấy bị cắt rời khỏi bông tuyết sẽ tự rơi xuống, giống hệt giấy thật. Tận dụng lúc này để nhắc: "chừa lại một phần nếp gấp".</li>
+      <li><i>Bão tuyết</i> chỉ hiện bông tuyết làm trên chính máy đó. Muốn cả lớp cùng xem: các nhóm lần lượt thêm bông tuyết trên máy của trainer (máy chiếu).</li>
+      <li>Không cần internet. Tải lại trang sẽ mất bông tuyết, nên bấm <b>Tải ảnh PNG</b> để giữ lại.</li>
+      <li>Lớp online/hybrid: gửi phiếu in cho phụ huynh trước buổi học; bạn học từ xa làm chế độ cá nhân.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const DEG=Math.PI/180, T30=30*DEG;
+const D30=[Math.sin(T30),-Math.cos(T30)];          // direction of the 30° fold line
+const NOUT=[Math.cos(T30),Math.sin(T30)];          // outward normal of the 30° line
+const NIN=[-NOUT[0],-NOUT[1]];
+const P0=[0,-1], P30=[D30[0],D30[1]];
+const MID=[(P0[0]+P30[0])/2,(P0[1]+P30[1])/2];
+const OUT_ANG=Math.atan2(P30[1]-P0[1],P30[0]-P0[0])/DEG;
+const onEdge=r=>[D30[0]*r,D30[1]*r];
+
+/* ---------- shapes ---------- */
+function circlePts(n){const a=[];for(let i=0;i<n;i++){const t=i/n*2*Math.PI;a.push([Math.cos(t),Math.sin(t)]);}return a;}
+function heartPts(){const a=[];for(let i=0;i<48;i++){const t=i/48*2*Math.PI;const x=16*Math.pow(Math.sin(t),3);const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);a.push([x/17,-y/17-0.15]);}return a;}
+function starPts(){const a=[];for(let i=0;i<10;i++){const r=i%2?0.45:1;const t=-Math.PI/2+i*Math.PI/5;a.push([r*Math.cos(t),r*Math.sin(t)]);}return a;}
+const SHAPES={
+  circle:{vi:'Tròn',en:'Circle',pts:circlePts(32)},
+  triangle:{vi:'Tam giác',en:'Triangle',pts:[[0,-1],[0.866,0.5],[-0.866,0.5]]},
+  diamond:{vi:'Hình thoi',en:'Diamond',pts:[[0,-1],[0.62,0],[0,1],[-0.62,0]]},
+  heart:{vi:'Trái tim',en:'Heart',pts:heartPts()},
+  star:{vi:'Ngôi sao',en:'Star',pts:starPts()},
+  slit:{vi:'Khe',en:'Slit',pts:[[-1,-0.16],[1,-0.16],[1,0.16],[-1,0.16]]},
+  zigzag:{vi:'Răng cưa',en:'Zigzag',pts:[[-1,-0.6],[1,-0.6],[1,0],[0.667,0.6],[0.333,0],[0,0.6],[-0.333,0],[-0.667,0.6],[-1,0]]}
+};
+function stamp(shape,x,y,size,rot){rot=(rot||0)*DEG;const c=Math.cos(rot),s=Math.sin(rot);
+  return SHAPES[shape].pts.map(([px,py])=>[x+size*(px*c-py*s),y+size*(px*s+py*c)]);}
+function edgeNotch(r,depth,w){const c=onEdge(r),o=[NOUT[0]*0.03,NOUT[1]*0.03];
+  return [[c[0]-D30[0]*w/2+o[0],c[1]-D30[1]*w/2+o[1]],[c[0]+D30[0]*w/2+o[0],c[1]+D30[1]*w/2+o[1]],[c[0]+NIN[0]*depth,c[1]+NIN[1]*depth]];}
+function foldNotch(r,depth,w){return [[-0.03,-r-w/2],[-0.03,-r+w/2],[depth,-r]];}
+
+/* ---------- detective targets (all cuttable with a 6-point fold) ---------- */
+const TARGETS=[
+ {stars:1,vi:'Bông tuyết tròn',en:'Circle flake',cuts:[stamp('circle',0,-0.55,0.12),stamp('circle',...onEdge(0.72),0.11),stamp('triangle',0,-1,0.14,180)]},
+ {stars:1,vi:'Trái tim',en:'Hearts',cuts:[stamp('heart',0,-0.62,0.15),stamp('circle',0,0,0.15),stamp('circle',...onEdge(0.86),0.06)]},
+ {stars:1,vi:'Kim cương',en:'Diamonds',cuts:[stamp('diamond',0,-0.8,0.16),stamp('triangle',...onEdge(0.45),0.14,-60)]},
+ {stars:2,vi:'Răng cưa',en:'Zigzag',cuts:[stamp('zigzag',...MID,0.15,OUT_ANG),stamp('circle',0,-0.45,0.07),stamp('heart',...onEdge(0.62),0.085,-60)]},
+ {stars:2,vi:'Ngôi sao',en:'Stars',cuts:[stamp('star',0,-0.7,0.11),stamp('triangle',0,0,0.15),stamp('circle',0.16,-0.48,0.05),stamp('slit',...onEdge(0.88),0.1,-150)]},
+ {stars:2,vi:'Chuỗi kim cương',en:'Diamond chain',cuts:[stamp('diamond',0,-0.32,0.07),stamp('diamond',0,-0.58,0.07),stamp('diamond',0,-0.84,0.07),stamp('triangle',...onEdge(0.5),0.09,-60)]},
+ {stars:3,vi:'Cành thông',en:'Pine branches',cuts:[edgeNotch(0.3,0.09,0.08),edgeNotch(0.5,0.15,0.09),edgeNotch(0.7,0.15,0.09),foldNotch(0.4,0.09,0.07),foldNotch(0.6,0.09,0.07),foldNotch(0.8,0.09,0.07),[[-0.03,-0.9],[0.2,-1.08],[-0.03,-1.08]]]},
+ {stars:3,vi:'Khe và tim',en:'Slits & hearts',cuts:[stamp('heart',0,-0.78,0.08),stamp('circle',0,0,0.16),stamp('slit',...onEdge(0.35),0.09,-150),stamp('slit',...onEdge(0.55),0.09,-150),stamp('star',...onEdge(0.8),0.065),stamp('zigzag',...MID,0.12,OUT_ANG)]},
+ {stars:3,vi:'Pha lê',en:'Crystal',cuts:[stamp('diamond',0,-0.3,0.06),stamp('diamond',0,-0.56,0.06),edgeNotch(0.42,0.12,0.08),edgeNotch(0.68,0.12,0.08),stamp('circle',0.15,-0.62,0.045),stamp('triangle',...MID,0.08,195),foldNotch(0.9,0.08,0.06),stamp('star',0,0,0.12)]}
+];
+TARGETS.forEach((t,i)=>t.n=i+1);
+
+/* ---------- rendering ---------- */
+function poly(c,p){c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.closePath();}
+function newCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h||w;return c;}
+function clipSector(c,eps){ // the 0–30° wedge, grown by eps so mirrored copies meet without seams
+  c.beginPath();c.moveTo(-eps,3.732*eps);c.lineTo(-eps,-3);c.lineTo(D30[0]*3+NOUT[0]*eps,D30[1]*3+NOUT[1]*eps);c.closePath();c.clip();}
+function renderFlake(cuts,color,size,clean){
+  const cv=newCanvas(size),c=cv.getContext('2d');const R=size*0.47;
+  c.translate(size/2,size/2);c.scale(R,R);
+  c.beginPath();for(let i=0;i<12;i++){const a=i*T30;c.lineTo(Math.sin(a),-Math.cos(a));}c.closePath();
+  c.fillStyle=color;c.fill();
+  c.globalCompositeOperation='destination-out';c.fillStyle='#000';
+  const eps=1.3/R;
+  for(let k=0;k<6;k++)for(const m of [1,-1]){c.save();c.rotate(k*60*DEG);c.scale(m,1);clipSector(c,eps);for(const p of cuts){poly(c,p);c.fill();}c.restore();}
+  if(clean!==false)cleanCanvas(cv,false);
+  return cv;}
+function tint(src,color){const c=newCanvas(src.width,src.height),x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,c.width,c.height);return c;}
+/* keep only the biggest connected piece of paper: loose pieces fall off, like real paper */
+const TH=100;
+function cleanCanvas(cv,want){
+  const w=cv.width,h=cv.height,c=cv.getContext('2d'),img=c.getImageData(0,0,w,h),d=img.data,N=w*h;
+  const lab=new Int32Array(N),stack=new Int32Array(N),area=[0];let nl=0;
+  for(let i=0;i<N;i++){if(lab[i]||d[i*4+3]<TH)continue;nl++;lab[i]=nl;let sp=0,a=0;stack[sp++]=i;
+    while(sp){const j=stack[--sp];a++;const x=j%w;
+      if(x>0&&!lab[j-1]&&d[(j-1)*4+3]>=TH){lab[j-1]=nl;stack[sp++]=j-1;}
+      if(x<w-1&&!lab[j+1]&&d[(j+1)*4+3]>=TH){lab[j+1]=nl;stack[sp++]=j+1;}
+      if(j>=w&&!lab[j-w]&&d[(j-w)*4+3]>=TH){lab[j-w]=nl;stack[sp++]=j-w;}
+      if(j<N-w&&!lab[j+w]&&d[(j+w)*4+3]>=TH){lab[j+w]=nl;stack[sp++]=j+w;}}
+    area.push(a);}
+  let fallen=null,alpha=null;
+  if(nl>1){let main=1;for(let l=2;l<=nl;l++)if(area[l]>area[main])main=l;
+    const fd=want?new ImageData(w,h):null;
+    for(let i=0;i<N;i++){const al=d[i*4+3];if(!al)continue;let keep;
+      if(al>=TH)keep=lab[i]===main;
+      else{keep=false;const x=i%w,y=(i-x)/w;
+        for(let dy=-1;dy<=1&&!keep;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<w&&ny<h&&lab[ny*w+nx]===main){keep=true;break;}}}
+      if(!keep){if(fd){const o=i*4;fd.data[o]=d[o];fd.data[o+1]=d[o+1];fd.data[o+2]=d[o+2];fd.data[o+3]=al;}d[i*4+3]=0;}}
+    c.putImageData(img,0,0);
+    if(fd){fallen=newCanvas(w,h);fallen.getContext('2d').putImageData(fd,0,0);}}
+  if(want){alpha=new Uint8Array(N);for(let i=0;i<N;i++)alpha[i]=d[i*4+3];}
+  return {nl,fallen,alpha};}
+/* generic n-arm drawing, used by the how-to pages (loop demo) */
+function clipSectorA(c,a,eps){const dd=[Math.sin(a),-Math.cos(a)],nn=[Math.cos(a),Math.sin(a)];
+  c.beginPath();c.moveTo(-eps,eps*(1+Math.cos(a))/Math.sin(a));c.lineTo(-eps,-3);c.lineTo(dd[0]*3+nn[0]*eps,dd[1]*3+nn[1]*eps);c.closePath();c.clip();}
+function drawSym(cv,cuts,n,upto,hi){const S=cv.width,c=cv.getContext('2d');paintBg(c,S,S,'night');
+  const R=S*0.44,a=Math.PI/n,eps=1.3/R;
+  c.save();c.translate(S/2,S/2);c.scale(R,R);c.beginPath();for(let i=0;i<2*n;i++){const t=i*a;c.lineTo(Math.sin(t),-Math.cos(t));}c.closePath();
+  c.setLineDash([8/R,7/R]);c.lineWidth=2/R;c.strokeStyle='rgba(255,255,255,.45)';c.stroke();c.restore();
+  const lay=newCanvas(S),x=lay.getContext('2d');x.translate(S/2,S/2);x.scale(R,R);
+  x.setTransform(1,0,0,1,0,0);const sl=newCanvas(S),y=sl.getContext('2d');
+  for(let i=0;i<upto;i++){const k=Math.floor(i/2),m=i%2?-1:1;y.setTransform(1,0,0,1,0,0);y.clearRect(0,0,S,S);
+    y.translate(S/2,S/2);y.scale(R,R);y.rotate(k*2*a);y.scale(m,1);
+    y.save();clipSectorA(y,a,eps);y.beginPath();for(let j=0;j<2*n;j++){const t=j*a;y.lineTo(Math.sin(t),-Math.cos(t));}y.closePath();y.fillStyle='#fff';y.fill();y.restore();
+    y.globalCompositeOperation='destination-out';cuts.forEach(p=>{poly(y,p);y.fill();});y.globalCompositeOperation='source-over';
+    x.drawImage(sl,0,0);}
+  c.save();c.shadowColor='rgba(255,255,255,.6)';c.shadowBlur=S*0.025;c.drawImage(lay,0,0);c.restore();
+  if(hi>=0&&hi<upto){const k=Math.floor(hi/2),m=hi%2?-1:1;c.save();c.translate(S/2,S/2);c.scale(R,R);c.rotate(k*2*a);c.scale(m,1);
+    c.beginPath();c.moveTo(0,0);c.lineTo(0,-1);c.lineTo(Math.sin(a),-Math.cos(a));c.closePath();c.lineWidth=6/R;c.strokeStyle='#e8b04b';c.stroke();c.restore();}}
+function outlined(mask,fill,edge){const c=newCanvas(mask.width,mask.height),x=c.getContext('2d');const blk=tint(mask,'#000');
+  for(let a=0;a<16;a++){const t=a/16*2*Math.PI;x.drawImage(blk,Math.cos(t)*edge,Math.sin(t)*edge);}x.drawImage(tint(mask,fill),0,0);return c;}
+
+/* backgrounds */
+const BGS={night:{c:['#0b1f3a','#1d4f7c'],sw:'#16365c'},pine:{c:['#174f36','#2e8b5e'],sw:'#1f6f4a'},berry:{c:['#8e1f2a','#c8323c'],sw:'#b02a35'},sky:{c:['#9cc9f0','#d6ecff'],sw:'#a9d2f5'}};
+const STARS=(()=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;return Array.from({length:70},()=>[r(),r(),r()*1.8+0.6]);})();
+function paintBg(c,w,h,bg){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,BGS[bg].c[0]);g.addColorStop(1,BGS[bg].c[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(255,255,255,.55)';for(const [x,y,r] of STARS){c.beginPath();c.arc(x*w,y*h,r*w/900,0,7);c.fill();}}
+function flakeOnBg(cuts,color,bg,size,round){const cv=newCanvas(size),c=cv.getContext('2d');paintBg(c,size,size,bg);
+  const f=renderFlake(cuts,color,size);c.save();c.shadowColor='rgba(255,255,255,.55)';c.shadowBlur=size*0.03;c.drawImage(f,0,0);c.restore();return cv;}
+
+/* ---------- state ---------- */
+const COLORS=['#ffffff','#cdeeff','#f4c95d','#ffc2d6','#b9f3d6','#dac8ff','#e0464f','#2e8b5e'];
+const SIZES={S:0.055,M:0.09,L:0.14};
+const st={cuts:[],hist:[],tool:'circle',size:SIZES.M,rot:0,color:'#ffffff',bg:'night',target:null,hint:false,hover:null,path:null};
+const gallery=[];let defaultFlakes=[];
+
+/* ---------- wedge (folded paper) view ---------- */
+const wcv=$('#wedge'),wc=wcv.getContext('2d');
+const AX=70,AY=950,WR=880;
+const pcv=newCanvas(600,1000),pc=pcv.getContext('2d');
+function toNorm(e){const r=wcv.getBoundingClientRect();const x=(e.clientX-r.left)*wcv.width/r.width,y=(e.clientY-r.top)*wcv.height/r.height;return [(x-AX)/WR,(y-AY)/WR];}
+function paperColor(){return st.color==='#ffffff'?'#ffffff':st.color;}
+function drawWedge(){
+  const c=wc;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,600,1000);
+  pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,600,1000);pc.setTransform(WR,0,0,WR,AX,AY);
+  pc.globalCompositeOperation='source-over';poly(pc,[[0,0],P0,P30]);pc.fillStyle=paperColor();pc.fill();
+  pc.globalCompositeOperation='destination-out';for(const p of st.cuts){poly(pc,p);pc.fill();}
+  if(fallenCv){const k=WR/(900*0.47);pc.setTransform(k,0,0,k,AX-450*k,AY-450*k);pc.drawImage(fallenCv,0,0);}
+  pc.globalCompositeOperation='source-over';
+  // ghost outline of the uncut paper
+  c.save();c.setTransform(WR,0,0,WR,AX,AY);poly(c,[[0,0],P0,P30]);c.setLineDash([10/WR,8/WR]);c.lineWidth=2/WR;c.strokeStyle='#9fb3c4';c.stroke();c.restore();
+  c.save();c.shadowColor='rgba(14,42,71,.25)';c.shadowBlur=14;c.shadowOffsetY=5;c.drawImage(pcv,0,0);c.restore();
+  // fold marker + labels
+  c.save();c.strokeStyle='#2e8b5e';c.lineWidth=5;c.setLineDash([16,10]);c.beginPath();c.moveTo(AX-9,AY);c.lineTo(AX-9,AY-WR);c.stroke();c.restore();
+  c.save();c.fillStyle='#2e8b5e';c.font='800 26px system-ui,Segoe UI,Arial';c.translate(AX-24,AY-WR*0.42);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('Nếp gấp · Fold',0,0);c.restore();
+  c.save();c.fillStyle='#5f6d7b';c.font='800 24px system-ui,Segoe UI,Arial';c.textAlign='left';c.fillText('● Tâm · Center',AX+12,AY+6);
+  c.textAlign='center';c.fillText('Mép ngoài · Outer edge',AX+MID[0]*WR,AY+MID[1]*WR-34);c.restore();
+  // hint
+  if(st.target&&st.hint){c.save();c.setTransform(WR,0,0,WR,AX,AY);c.setLineDash([12/WR,8/WR]);c.lineWidth=4/WR;c.strokeStyle='#c8323c';c.fillStyle='rgba(200,50,60,.10)';
+    for(const p of st.target.cuts){poly(c,p);c.fill();c.stroke();}c.restore();}
+  // ghost stamp
+  if(st.hover&&!st.path&&st.tool!=='free'){c.save();c.setTransform(WR,0,0,WR,AX,AY);poly(c,stamp(st.tool,st.hover[0],st.hover[1],st.size,st.rot));
+    c.setLineDash([8/WR,6/WR]);c.lineWidth=3/WR;c.strokeStyle='#1d4f7c';c.fillStyle='rgba(29,79,124,.12)';c.fill();c.stroke();c.restore();}
+  if(st.path&&st.path.length>1){c.save();c.setTransform(WR,0,0,WR,AX,AY);c.beginPath();c.moveTo(...st.path[0]);st.path.forEach(p=>c.lineTo(...p));
+    c.setLineDash([8/WR,6/WR]);c.lineWidth=4/WR;c.strokeStyle='#c8323c';c.stroke();c.restore();}
+}
+/* ---------- flake view ---------- */
+const fcv=$('#flake'),fc=fcv.getContext('2d');
+let shapeKey=null,shapeCv=null,fallenCv=null,prevAlpha=null,fallAnim=null;
+function computeShape(added){const key=JSON.stringify(st.cuts);if(key===shapeKey)return;shapeKey=key;
+  const cv=renderFlake(st.cuts,'#ffffff',900,false);const r=cleanCanvas(cv,true);
+  if(added&&prevAlpha&&r.fallen){const fd=r.fallen.getContext('2d').getImageData(0,0,900,900),dd=fd.data;let n=0;
+    for(let i=0;i<prevAlpha.length;i++){if(dd[i*4+3]&&prevAlpha[i]>=TH)n++;else dd[i*4+3]=0;}
+    if(n>150){const nc=newCanvas(900);nc.getContext('2d').putImageData(fd,0,0);fallAnim={cv:tint(nc,st.color),t0:performance.now()};
+      toast('Một mảnh giấy bị cắt rời và rơi xuống!<span class="en">A loose piece fell off!</span>');requestAnimationFrame(animFall);}}
+  shapeCv=cv;fallenCv=r.fallen;prevAlpha=r.alpha;}
+function drawFlake(){computeShape(false);paintBg(fc,900,900,st.bg);fc.save();fc.shadowColor='rgba(255,255,255,.6)';fc.shadowBlur=22;fc.drawImage(tint(shapeCv,st.color),0,0);fc.restore();
+  if(fallAnim){const t=(performance.now()-fallAnim.t0)/950;if(t>=1)fallAnim=null;else{fc.save();fc.globalAlpha=1-t*t;fc.translate(450,450+t*t*520);fc.rotate(t*0.5);fc.drawImage(fallAnim.cv,-450,-450);fc.restore();}}}
+function animFall(){drawFlake();if(fallAnim)requestAnimationFrame(animFall);}
+function renderAll(added){computeShape(added);drawWedge();drawFlake();}
+
+/* ---------- tools UI ---------- */
+function shapeIcon(pts){const d=pts.map((p,i)=>(i?'L':'M')+(20+p[0]*15).toFixed(1)+' '+(20+p[1]*15).toFixed(1)).join(' ')+'Z';
+  return `<svg viewBox="0 0 40 40"><path d="${d}" fill="#1d4f7c"/></svg>`;}
+const scissorsIcon='<svg viewBox="0 0 40 40"><circle cx="11" cy="29" r="5" fill="none" stroke="#c8323c" stroke-width="3"/><circle cx="29" cy="29" r="5" fill="none" stroke="#c8323c" stroke-width="3"/><path d="M14 25 L30 6 M26 25 L10 6" stroke="#1d2733" stroke-width="3" stroke-linecap="round"/></svg>';
+const shapeTools=$('#shapeTools');
+Object.keys(SHAPES).forEach(k=>{const b=document.createElement('button');b.className='tbtn'+(k===st.tool?' on':'');b.dataset.tool=k;
+  b.innerHTML=shapeIcon(SHAPES[k].pts)+SHAPES[k].vi+`<span class="en">${SHAPES[k].en}</span>`;shapeTools.appendChild(b);});
+{const b=document.createElement('button');b.className='tbtn free';b.dataset.tool='free';b.innerHTML=scissorsIcon+'Kéo tự do <span class="star">★</span><span class="en">Free scissors ★</span>';shapeTools.appendChild(b);}
+shapeTools.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;st.tool=b.dataset.tool;
+  shapeTools.querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b));
+  $('#wedgeTip').innerHTML=st.tool==='free'?'Giữ và kéo để vẽ đường cắt, thả tay để cắt!<span class="en">Press and drag to draw a cut, let go to cut it!</span>':'Chạm vào giấy để cắt. Cắt trên nếp gấp (cạnh trái) tạo hình đối xứng!<span class="en">Tap the paper to cut. Cuts on the fold (left edge) come out symmetric!</span>';drawWedge();});
+$('#sizeTools').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(!b)return;st.size=SIZES[b.dataset.size];
+  $('#sizeTools').querySelectorAll('.tbtn').forEach(x=>x.classList.toggle('on',x===b));drawWedge();});
+$('#btnRotate').onclick=()=>{st.rot=(st.rot+30)%360;drawWedge();};
+function pushHist(){st.hist.push(JSON.stringify(st.cuts));if(st.hist.length>60)st.hist.shift();}
+$('#btnUndo').onclick=()=>{if(st.hist.length){st.cuts=JSON.parse(st.hist.pop());renderAll();}};
+$('#btnNew').onclick=()=>{if(!st.cuts.length)return;pushHist();st.cuts=[];renderAll();};
+COLORS.forEach(col=>{const b=document.createElement('button');b.className='sw'+(col===st.color?' on':'');b.style.background=col;b.title=col;
+  b.onclick=()=>{st.color=col;$('#colorRow').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));renderAll();};$('#colorRow').appendChild(b);});
+Object.keys(BGS).forEach(k=>{const b=document.createElement('button');b.className='sw'+(k===st.bg?' on':'');b.style.background=`linear-gradient(${BGS[k].c[0]},${BGS[k].c[1]})`;
+  b.onclick=()=>{st.bg=k;$('#bgRow').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));drawFlake();};$('#bgRow').appendChild(b);});
+
+/* pointer on the paper */
+wcv.addEventListener('pointerdown',e=>{e.preventDefault();const p=toNorm(e);
+  if(st.tool==='free'){st.path=[p];wcv.setPointerCapture(e.pointerId);}
+  else{pushHist();st.cuts.push(stamp(st.tool,p[0],p[1],st.size,st.rot));renderAll(true);}});
+wcv.addEventListener('pointermove',e=>{const p=toNorm(e);st.hover=p;
+  if(st.path){const l=st.path[st.path.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>0.006)st.path.push(p);}drawWedge();});
+function endPath(){if(st.path){if(st.path.length>3){pushHist();st.cuts.push(st.path);}st.path=null;renderAll(true);}}
+wcv.addEventListener('pointerup',endPath);wcv.addEventListener('pointercancel',endPath);
+wcv.addEventListener('pointerleave',()=>{st.hover=null;if(!st.path)drawWedge();});
+
+/* save / download */
+function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1900);}
+function updateCount(){$('#homeCount').textContent=`${gallery.length} bông tuyết · ${gallery.length} flake${gallery.length===1?'':'s'}`;}
+$('#btnSave').onclick=()=>{if(!st.cuts.length){toast('Cắt vài hình trước nhé!<span class="en">Make a few cuts first!</span>');return;}
+  computeShape(false);const g=newCanvas(240);g.getContext('2d').drawImage(tint(shapeCv,st.color),0,0,240,240);gallery.push(g);updateCount();
+  toast(`Đã thêm vào bão tuyết! (${gallery.length})<span class="en">Added to the snowstorm!</span>`);};
+$('#btnDownload').onclick=()=>{const a=document.createElement('a');a.download='ElfLab_bong-tuyet.png';a.href=fcv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();};
+
+/* ---------- detective ---------- */
+const LV={1:['Dễ','Easy'],2:['Vừa','Medium'],3:['Khó','Tricky']};
+function buildDetList(){const box=$('#detList');box.innerHTML='';
+  [1,2,3].forEach(lv=>{const sec=document.createElement('div');sec.className='lvl';
+    sec.innerHTML=`<h3><span class="star">${'★'.repeat(lv)}</span> ${LV[lv][0]}<span class="en">${LV[lv][1]}</span></h3><div class="tgrid"></div>`;
+    const g=sec.querySelector('.tgrid');
+    TARGETS.filter(t=>t.stars===lv).forEach(t=>{const d=document.createElement('div');d.className='tcard';
+      const cv=flakeOnBg(t.cuts,'#ffffff','night',240);d.appendChild(cv);
+      d.insertAdjacentHTML('beforeend',`<div class="tname">Mẫu ${t.n} · ${t.vi}<span class="en">Target ${t.n} · ${t.en}</span></div>`);
+      d.onclick=()=>startTarget(t);g.appendChild(d);});
+    box.appendChild(sec);});}
+function startTarget(t){st.target=t;st.hint=false;if(st.cuts.length)pushHist();st.cuts=[];
+  $('#targetPanel').hidden=false;$('#tStars').textContent='★'.repeat(t.stars);
+  $('#tName').innerHTML=`Mẫu ${t.n} · ${t.vi}<span class="en">Target ${t.n} · ${t.en}</span>`;
+  const tc=$('#targetCv').getContext('2d');tc.drawImage(flakeOnBg(t.cuts,'#ffffff','night',420),0,0);
+  setHintBtn();show('maker');renderAll();}
+function setHintBtn(){$('#btnHint').innerHTML=st.hint?'Ẩn gợi ý<span class="en">Hide hint</span>':'Gợi ý<span class="en">Hint</span>';}
+$('#btnHint').onclick=()=>{st.hint=!st.hint;setHintBtn();drawWedge();};
+$('#btnOther').onclick=()=>show('detective');
+$('#btnExit').onclick=()=>{st.target=null;st.hint=false;$('#targetPanel').hidden=true;drawWedge();};
+
+/* ---------- snowstorm ---------- */
+const scv=$('#stormCv'),sc=scv.getContext('2d');let parts=[],raf=null,SW=0,SH=0,dpr=1;
+function stormImgs(){return gallery.length?gallery:defaultFlakes;}
+function makePart(init){const imgs=stormImgs();const s=28+Math.random()*84;
+  return {img:imgs[Math.floor(Math.random()*imgs.length)],x:Math.random()*SW,y:init?Math.random()*SH:-s,s,vy:0.35+Math.random()*0.9+s/110,vx:0,rot:Math.random()*6.28,vr:(Math.random()-.5)*0.025,ph:Math.random()*6.28};}
+function sizeStorm(){dpr=window.devicePixelRatio||1;SW=scv.clientWidth;SH=scv.clientHeight;scv.width=SW*dpr;scv.height=SH*dpr;}
+function resetStorm(){sizeStorm();parts=[];const n=+$('#amount').value;for(let i=0;i<n;i++)parts.push(makePart(true));
+  $('#stormTitle').innerHTML=(gallery.length?`Bão tuyết của chúng mình · ${gallery.length} bông tuyết`:'Bão tuyết mẫu · hãy làm bông tuyết để thêm vào!')+
+   `<span class="en">${gallery.length?`Our snowstorm · ${gallery.length} flake${gallery.length===1?'':'s'}`:'Sample snowstorm · make a flake to add yours!'} · tap to make a gust!</span>`;}
+function drawScene(){const c=sc;c.setTransform(dpr,0,0,dpr,0,0);const g=c.createLinearGradient(0,0,0,SH);g.addColorStop(0,'#0b1f3a');g.addColorStop(1,'#1d4f7c');c.fillStyle=g;c.fillRect(0,0,SW,SH);
+  c.fillStyle='rgba(255,255,255,.5)';for(const [x,y,r] of STARS){if(y<0.6){c.beginPath();c.arc(x*SW,y*SH,r,0,7);c.fill();}}
+  // trees
+  const base=SH-70;c.fillStyle='#123d2b';for(let i=0;i<9;i++){const x=(i+0.5)/9*SW+((i*37)%23-11)*4,h=90+((i*53)%40);
+    c.beginPath();c.moveTo(x,base-h);c.lineTo(x-h*0.35,base+10);c.lineTo(x+h*0.35,base+10);c.closePath();c.fill();}
+  c.fillStyle='#f4f8fc';c.beginPath();c.moveTo(0,SH);c.lineTo(0,base);
+  for(let x=0;x<=SW;x+=40)c.lineTo(x,base+Math.sin(x/120)*14+6);c.lineTo(SW,SH);c.closePath();c.fill();}
+function stormLoop(){const wind=+$('#wind').value;drawScene();const want=+$('#amount').value;
+  while(parts.length<want)parts.push(makePart(false));if(parts.length>want)parts.length=want;
+  for(const p of parts){p.ph+=0.018;p.x+=wind*0.5*(p.s/60)+Math.sin(p.ph)*0.45+p.vx;p.y+=p.vy+(p.vy2||0);p.vx*=0.965;p.vy2=(p.vy2||0)*0.95;p.rot+=p.vr+p.vx*0.004;
+    if(p.y>SH+p.s){Object.assign(p,makePart(false));}if(p.x<-p.s)p.x=SW+p.s;if(p.x>SW+p.s)p.x=-p.s;
+    sc.save();sc.translate(p.x,p.y);sc.rotate(p.rot);sc.globalAlpha=0.95;sc.drawImage(p.img,-p.s/2,-p.s/2,p.s,p.s);sc.restore();}
+  raf=requestAnimationFrame(stormLoop);}
+scv.addEventListener('pointerdown',e=>{const r=scv.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;
+  for(const p of parts){const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<240){const f=(240-d)/240*9;p.vx+=dx/(d||1)*f;p.vy2=(p.vy2||0)+dy/(d||1)*f*0.5;p.vr+=(Math.random()-.5)*0.08;}}});
+$('#btnFull').onclick=()=>{const el=$('#storm');if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen();};
+document.addEventListener('fullscreenchange',()=>{if(raf)sizeStorm();});
+window.addEventListener('resize',()=>{if(raf)sizeStorm();});
+
+/* ---------- navigation ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  if(raf){cancelAnimationFrame(raf);raf=null;}
+  if(id==='storm'){resetStorm();stormLoop();}
+  if(id==='maker')renderAll();
+  if(id==='home')drawThumbs();
+  if(id==='howto'){howI=0;renderHow();}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go);});
+
+/* ---------- trainer modal ---------- */
+$('#btnTrainer').onclick=()=>$('#trainer').classList.add('open');
+$('#btnCloseTrainer').onclick=()=>$('#trainer').classList.remove('open');
+$('#trainer').addEventListener('click',e=>{if(e.target.id==='trainer')e.target.classList.remove('open');});
+
+/* ---------- print ---------- */
+function wedgeImage(cuts,mode,W,H){ // mode: 'cut' = paper with holes, 'hint' = uncut paper with dashed cut lines
+  const cv=newCanvas(W,H),c=cv.getContext('2d');const ax=W*0.14,ay=H-24,wr=Math.min((W-ax-12)/0.52,H-44);
+  if(mode==='cut'){const m=newCanvas(W,H),x=m.getContext('2d');x.setTransform(wr,0,0,wr,ax,ay);poly(x,[[0,0],P0,P30]);x.fillStyle='#000';x.fill();
+    x.globalCompositeOperation='destination-out';cuts.forEach(p=>{poly(x,p);x.fill();});c.drawImage(outlined(m,'#ededed',2),0,0);}
+  else{c.save();c.setTransform(wr,0,0,wr,ax,ay);poly(c,[[0,0],P0,P30]);c.fillStyle='#fff';c.fill();c.save();poly(c,[[0,0],P0,P30]);c.clip();
+    c.fillStyle='#cfcfcf';c.setLineDash([7/wr,5/wr]);c.lineWidth=2/wr;c.strokeStyle='#000';cuts.forEach(p=>{poly(c,p);c.fill();c.stroke();});c.restore();
+    poly(c,[[0,0],P0,P30]);c.setLineDash([]);c.lineWidth=2.5/wr;c.strokeStyle='#000';c.stroke();c.restore();
+    c.fillStyle='#000';c.font='bold 15px Arial';c.save();c.translate(ax-10,ay-wr*0.45);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('nếp gấp · fold',0,0);c.restore();}
+  return cv;}
+function flakePrint(cuts,size){return outlined(renderFlake(cuts,'#000',size),'#e9e9e9',2.2);}
+function svgStep(inner,id){return `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>${inner}</svg>`;}
+let uidN=0;
+function uniq(svg){const u='u'+(++uidN);return svg.replace(/id="m(\d)"/g,'id="'+u+'m$1"').replace(/url\(#m(\d)\)/g,'url(#'+u+'m$1)');}
+function foldSteps(){
+  const A='stroke="#000" stroke-width="2"', DASH='fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4"', F='fill="#e6e6e6"';
+  return [
+   [svgStep(`<rect x="45" y="15" width="110" height="110" ${F} ${A}/>`,'m1'),'Bắt đầu với một tờ giấy hình vuông.','Start with a square sheet of paper.'],
+   [svgStep(`<rect x="45" y="15" width="110" height="110" ${DASH}/><polygon points="45,15 155,125 45,125" ${F} ${A}/><path d="M150,22 Q150,95 60,118" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#m2)"/>`,'m2'),'Gấp chéo thành hình tam giác.','Fold it diagonally into a triangle.'],
+   [svgStep(`<polygon points="45,15 155,125 45,125" ${DASH}/><polygon points="100,70 155,125 45,125" ${F} ${A}/><path d="M50,22 Q140,28 150,116" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#m3)"/><circle cx="100" cy="70" r="5" fill="#000"/><text x="100" y="112" font-size="12" font-weight="700" font-family="Arial" text-anchor="middle">Tâm · Center</text>`,'m3'),'Gấp đôi lần nữa. Góc vuông là tâm bông tuyết.','Fold in half again. The square corner is the center.'],
+   [svgStep(`<polygon points="100,135 20,55 180,55" ${F} ${A}/><line x1="100" y1="135" x2="78.6" y2="55" stroke="#000" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="100" y1="135" x2="121.4" y2="55" stroke="#000" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M172,50 Q150,22 128,48" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#m4)"/><path d="M28,50 Q50,22 72,48" fill="none" stroke="#000" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#m4)"/><text x="146" y="16" font-size="10.5" font-weight="700" font-family="Arial" text-anchor="middle">① trước · front</text><text x="52" y="16" font-size="10.5" font-weight="700" font-family="Arial" text-anchor="middle">② sau · back</text><circle cx="100" cy="135" r="5" fill="#000"/>`,'m4'),'Gấp làm ba từ tâm: một bên ra trước, một bên ra sau.','Fold into thirds from the center: one side to the front, one to the back.'],
+   [svgStep(`<polygon points="100,140 71.5,33.7 80,16 100,28 115,10 128.5,33.7" ${F} ${A}/><line x1="58" y1="42" x2="142" y2="42" stroke="#000" stroke-width="2" stroke-dasharray="7 4"/><text x="146" y="48" font-size="20" font-family="Arial">✂</text><circle cx="100" cy="140" r="5" fill="#000"/>`,'m5'),'Cắt bỏ phần đuôi giấy thừa ở trên.','Cut off the uneven tails at the top.'],
+   [null,'Cắt hình ở các cạnh (đừng cắt hết nếp gấp!), rồi mở ra thật chậm.',"Cut shapes along the edges (don't cut the whole fold!), then unfold slowly."]
+  ];
+}
+function buildPrint(){
+  const steps=foldSteps();
+  const t1=TARGETS[0];
+  const w6=wedgeImage(t1.cuts,'cut',140,220).toDataURL(),f6=flakePrint(t1.cuts,300).toDataURL();
+  let html=`<div class="pp"><h1>Hướng dẫn gấp bông tuyết 6 cánh <span class="en">· 6-point snowflake fold guide</span></h1>
+   <div class="meta"><span>The Elf Lab · Tech Club S1 · Snowflake Factory</span><span>Tên / Name: ______________________</span></div><div class="steps">`;
+  steps.forEach((s,i)=>{html+=`<div class="step"><div class="num">${i+1}</div>${(s[0]&&uniq(s[0]))||`<div class="step6"><img src="${w6}" alt=""><span style="font-size:28px;font-weight:800">→</span><img src="${f6}" alt=""></div>`}<div class="cap">${s[1]}<span class="en">${s[2]}</span></div></div>`;});
+  html+=`</div><div class="pnote"><b>Mẹo / Tip:</b> giấy càng mỏng càng dễ cắt. Ép thật chặt từng nếp gấp. / Thinner paper is easier to cut. Press every fold flat.</div></div>`;
+  // target sheet
+  html+=`<div class="pp"><h1>Thám tử bông tuyết ★ · Phiếu mẫu <span class="en">· Snowflake Detective target sheet</span></h1>
+   <div class="meta"><span>Chọn một mẫu, nhìn kỹ, rồi cắt thử! · Pick a target, look closely, then try to cut it!</span><span>Tên / Name: _______________</span></div><div class="pgrid">`;
+  TARGETS.forEach(t=>{html+=`<div class="pcell"><img src="${flakePrint(t.cuts,420).toDataURL()}" alt="">${'★'.repeat(t.stars)} Mẫu ${t.n} · ${t.vi}<span class="en">Target ${t.n} · ${t.en}</span></div>`;});
+  html+=`</div><div class="pnote">Không chấm điểm: giống nhất hay "lạc đề" vui nhất đều đáng khen! · No scores: the closest match and the funniest miss both win a cheer!</div></div>`;
+  // trainer hints
+  html+=`<div class="pp"><h1>Gợi ý cho Trainer · đường cắt trên giấy gấp <span class="en">· Trainer hints: cut lines on the folded wedge</span></h1>
+   <div class="meta"><span>Cạnh trái = nếp gấp · đỉnh dưới = tâm · phần tô xám = phần cắt bỏ</span><span>Left edge = fold · bottom point = center · grey = cut away</span></div><div class="pgrid">`;
+  TARGETS.forEach(t=>{html+=`<div class="pcell"><img style="max-width:150px" src="${wedgeImage(t.cuts,'hint',220,340).toDataURL()}" alt="">${'★'.repeat(t.stars)} Mẫu ${t.n} · ${t.vi}<span class="en">Target ${t.n} · ${t.en}</span></div>`;});
+  html+=`</div></div>`;
+  $('#printArea').innerHTML=html;}
+$('#btnPrint').onclick=()=>{buildPrint();setTimeout(()=>window.print(),120);};
+window.addEventListener('beforeprint',()=>{if(!$('#printArea').innerHTML)buildPrint();});
+
+/* ---------- home thumbnails ---------- */
+function drawThumbs(){
+  $('#cardHow').innerHTML=uniq(foldSteps()[3][0]).replace('<svg ','<svg class="fold" ');
+  $('#th1').getContext('2d').drawImage(flakeOnBg(TARGETS[0].cuts,'#ffffff','night',300),0,0);
+  $('#th2').getContext('2d').drawImage(flakeOnBg(TARGETS[7].cuts,'#f4c95d','pine',300),0,0);
+  const c=$('#th3').getContext('2d');paintBg(c,300,300,'night');
+  const imgs=gallery.length?gallery:defaultFlakes;[[80,90,90],[200,70,70],[150,190,110],[60,220,60],[240,200,60]].forEach(([x,y,s],i)=>c.drawImage(imgs[i%imgs.length],x-s/2,y-s/2,s,s));
+  updateCount();}
+
+/* ---------- how-to pages (student instructions) ---------- */
+let howI=0,howTok=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function foldVis(i){return el=>{el.innerHTML=uniq(foldSteps()[i][0]).replace('<svg ','<svg class="fold" ');};}
+function arrow(){return '<span style="font-size:42px;font-weight:800;color:#c8323c">→</span>';}
+const LOOP_HTML=`<div class="blocks" style="margin-top:8px"><div class="blk loop">Lặp lại <select id="loopN"><option>4</option><option>5</option><option selected>6</option><option>8</option></select> lần<span class="en">repeat this many times</span>
+ <div class="inner"><div class="blk s" data-s="0">① Vẽ một cánh<span class="en">draw one wedge</span></div><div class="blk s" data-s="1">② Soi gương<span class="en">mirror it</span></div><div class="blk s" data-s="2">③ Xoay <span id="loopAng">60°</span><span class="en">turn <span id="loopAngE">60°</span></span></div></div></div></div>
+ <div style="display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap"><button class="btn red" id="loopRun">Chạy ▶<span class="en">Run</span></button><span class="counter" id="loopCtr"></span></div>
+ <p style="font-size:15px"><span class="star">★</span> Đổi số lần lặp rồi chạy lại. Bông tuyết thay đổi thế nào?<span class="en">★ Change the repeat number and run it again. How does the flake change?</span></p>`;
+function patternsVis(el){
+  const cols=['#c8323c','#2e8b5e','#e8b04b'];
+  let lights='<svg viewBox="0 0 600 64"><path d="M0,12 Q25,30 50,12 T100,12 T150,12 T200,12 T250,12 T300,12 T350,12 T400,12 T450,12 T500,12 T550,12 T600,12" fill="none" stroke="#2c3e50" stroke-width="3"/>';
+  for(let i=0;i<12;i++){const x=25+i*50;lights+=`<rect x="${x-5}" y="18" width="10" height="8" rx="2" fill="#2c3e50"/><ellipse cx="${x}" cy="40" rx="11" ry="15" fill="${cols[i%3]}"/>`;}
+  lights+='</svg>';
+  let cane='<svg viewBox="0 0 600 64"><defs><clipPath id="caneclip"><rect x="0" y="14" width="600" height="36" rx="18"/></clipPath></defs><rect x="0" y="14" width="600" height="36" rx="18" fill="#fff" stroke="#c8323c" stroke-width="2"/><g clip-path="url(#caneclip)">';
+  for(let i=-1;i<26;i++){const x=i*26;cane+=`<polygon points="${x},50 ${x+13},50 ${x+33},14 ${x+20},14" fill="#c8323c"/>`;}
+  cane+='</g></svg>';
+  const motif=[[0,1,0,0],[1,1,1,0],[0,1,0,0]];let sw='<svg viewBox="0 0 600 64"><rect width="600" height="64" fill="#2e8b5e"/>';
+  for(let col=0;col<48;col++)for(let r=0;r<3;r++)if(motif[r][col%4])sw+=`<rect x="${col*12.5}" y="${14+r*12}" width="12.5" height="12" fill="#fff"/>`;
+  for(let col=0;col<48;col+=2)sw+=`<rect x="${col*12.5}" y="2" width="12.5" height="8" fill="#c8323c"/><rect x="${(col+1)*12.5}" y="54" width="12.5" height="8" fill="#c8323c"/>`;
+  sw+='</svg>';
+  el.innerHTML=`<div class="patterns"><div class="pat">${lights}Dây đèn: đỏ, xanh, vàng... lặp lại!<span class="en">Lights: red, green, gold... repeat!</span></div>
+   <div class="pat">${cane}Kẹo gậy: đỏ, trắng... lặp lại!<span class="en">Candy cane: red, white... repeat!</span></div>
+   <div class="pat">${sw}Áo len: một hoa văn nhỏ lặp lại!<span class="en">Sweater: one little motif, repeated!</span></div></div>`;}
+const HOW=[
+ {no:'Bắt đầu · Start',vi:'Bông tuyết thật luôn có 6 cánh!',en:'Real snowflakes always have 6 arms!',
+  p:[['Hôm nay mình sẽ cắt bông tuyết bằng giấy, rồi khám phá bí mật giúp <b>1 lần cắt</b> tạo ra <b>12 hình</b> giống hệt nhau!','Today we cut paper snowflakes and discover the secret that turns 1 cut into 12 matching shapes!'],
+     ['Chuẩn bị: giấy vuông, kéo an toàn và bút sáp màu.','You need: square paper, safety scissors and crayons.']],
+  vis:el=>{const c=flakeOnBg(TARGETS[8].cuts,'#ffffff','night',600);c.className='sym';el.appendChild(c);}},
+ {no:'Bước 1/6 · Step 1/6',vi:'Lấy một tờ giấy vuông',en:'Take a square sheet of paper',p:[['Giấy càng mỏng càng dễ cắt.','Thinner paper is easier to cut.']],vis:foldVis(0)},
+ {no:'Bước 2/6 · Step 2/6',vi:'Gấp chéo thành tam giác',en:'Fold it into a triangle',p:[['Gấp để hai góc đối diện chạm nhau. Miết thật phẳng nếp gấp.','Fold so two opposite corners meet. Press the fold nice and flat.']],vis:foldVis(1)},
+ {no:'Bước 3/6 · Step 3/6',vi:'Gấp đôi lần nữa',en:'Fold in half again',p:[['Bây giờ em có một tam giác nhỏ hơn. Góc vuông ở giữa chính là <b>tâm</b> bông tuyết.','Now you have a smaller triangle. The square corner is the <b>center</b> of your snowflake.']],vis:foldVis(2)},
+ {no:'Bước 4/6 · Step 4/6',vi:'Gấp làm ba từ tâm',en:'Fold into thirds from the center',p:[['Bước khó nhất! Một bên gấp ra <b>trước</b>, bên kia gấp ra <b>sau</b>, giống một cây kem ốc quế.','The trickiest step! Fold one side to the front and the other to the back, like an ice-cream cone.'],['Cần giúp? Hỏi thầy cô hoặc bạn Big Elf nhé!','Need help? Ask your trainer or your Big Elf!']],vis:foldVis(3)},
+ {no:'Bước 5/6 · Step 5/6',vi:'Cắt bỏ phần đuôi giấy',en:'Snip off the tails',p:[['Cắt phần giấy lởm chởm ở phía trên cho thẳng.','Cut the uneven paper at the top straight across.']],safe:['Cầm kéo cẩn thận, mũi kéo hướng ra xa người.','Hold scissors carefully, pointing away from you.'],vis:foldVis(4)},
+ {no:'Bước 6/6 · Step 6/6',vi:'Cắt hình rồi mở ra',en:'Cut shapes, then unfold',p:[['Cắt các hình nhỏ ở hai cạnh và ở đầu.','Cut small shapes along both sides and the top.'],['Nhớ <b>chừa lại một phần nếp gấp</b>, nếu không bông tuyết sẽ rời ra từng mảnh! Rồi mở ra thật chậm...','Leave part of the fold uncut, or your snowflake will fall apart! Then unfold slowly...']],
+  vis:el=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:18px';
+    const w=wedgeImage(TARGETS[0].cuts,'cut',240,380);w.style.height='min(44vh,360px)';
+    const f=flakeOnBg(TARGETS[0].cuts,'#ffffff','night',500);f.style.cssText='width:min(40vh,320px);border-radius:50%';
+    row.appendChild(w);row.insertAdjacentHTML('beforeend',arrow());row.appendChild(f);el.appendChild(row);}},
+ {no:'Bí mật · The secret',vi:'1 lần cắt → 12 hình!',en:'1 cut → 12 shapes!',
+  p:[['Khi gấp xong, tờ giấy có <b>12 lớp</b> chồng lên nhau.','After folding, the paper has 12 layers stacked up.'],
+     ['Em cắt 1 lần, nhưng kéo đi qua cả 12 lớp. Vì vậy mỗi hình được <b>lặp lại 12 lần</b>, xếp đều quanh tâm.','You cut once, but the scissors go through all 12 layers. So every shape repeats 12 times, evenly around the center.'],
+     ['Hình lặp lại đều đặn như vậy gọi là <b>mẫu lặp lại</b>.','A shape that repeats in a regular way is called a <b>repeating pattern</b>.']],
+  vis:(el,tok)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:16px';
+    const w=wedgeImage(TARGETS[1].cuts,'cut',200,320);w.style.height='min(32vh,280px)';
+    const cv=newCanvas(600);cv.style.cssText='width:min(50vh,400px);border-radius:50%';
+    row.appendChild(w);row.insertAdjacentHTML('beforeend',arrow());row.appendChild(cv);el.appendChild(row);
+    const ctr=document.createElement('div');ctr.className='counter';el.appendChild(ctr);
+    const b=document.createElement('button');b.className='btn red';b.innerHTML='Mở ra! ▶<span class="en">Unfold!</span>';el.appendChild(b);
+    const cuts=TARGETS[1].cuts,set=u=>{drawSym(cv,cuts,6,u,u-1);ctr.innerHTML=`${u} / 12 hình<span class="en">${u} / 12 shapes</span>`;};set(1);
+    b.onclick=async()=>{b.disabled=true;for(let u=1;u<=12;u++){if(tok!==howTok)return;set(u);await wait(380);}
+      if(tok!==howTok)return;drawSym(cv,cuts,6,12,-1);b.disabled=false;b.innerHTML='Xem lại ▶<span class="en">Again</span>';};}},
+ {no:'Vòng lặp · Loop',small:true,vi:'Viết một lần, lặp lại nhiều lần',en:'Write it once, repeat it many times',
+  p:[['Máy tính cũng làm bông tuyết theo cách này! Thay vì ra 12 lệnh, ta dùng một <b>vòng lặp</b>: viết các bước <b>một lần</b>, rồi bảo máy <b>lặp lại</b>.','Computers make snowflakes this way too! Instead of 12 instructions, we use a <b>loop</b>: write the steps once, then tell the computer to repeat them.']],
+  extra:LOOP_HTML,
+  vis:el=>{const cv=newCanvas(600);cv.className='sym';cv.id='loopCv';el.appendChild(cv);},
+  after:tok=>{const cv=$('#loopCv'),sel=$('#loopN'),cuts=TARGETS[1].cuts,btn=$('#loopRun');
+    const hl=k=>document.querySelectorAll('.blk.s').forEach(b=>b.classList.toggle('on',+b.dataset.s===k));
+    const reset=()=>{const n=+sel.value;$('#loopAng').textContent=$('#loopAngE').textContent=(360/n)+'°';drawSym(cv,cuts,n,0,-1);
+      $('#loopCtr').innerHTML=`0 / ${n}`;hl(-1);};
+    sel.onchange=reset;reset();
+    btn.onclick=async()=>{const n=+sel.value;btn.disabled=true;sel.disabled=true;
+      for(let i=0;i<n;i++){$('#loopCtr').innerHTML=`Lần ${i+1} / ${n}<span class="en">Loop ${i+1} / ${n}</span>`;
+        hl(0);drawSym(cv,cuts,n,2*i+1,2*i);await wait(450);if(tok!==howTok)return;
+        hl(1);drawSym(cv,cuts,n,2*i+2,2*i+1);await wait(450);if(tok!==howTok)return;
+        hl(2);await wait(320);if(tok!==howTok)return;}
+      hl(-1);drawSym(cv,cuts,n,2*n,-1);$('#loopCtr').innerHTML=`Xong! ${n} × 2 = ${2*n} hình<span class="en">Done! ${n} × 2 = ${2*n} shapes</span>`;
+      btn.disabled=false;sel.disabled=false;};}},
+ {no:'Quanh em · Around you',vi:'Mẫu lặp lại ở khắp nơi',en:'Repeating patterns are everywhere',
+  p:[['Dây đèn Giáng sinh, kẹo gậy, hoa văn áo len... đều là mẫu lặp lại!','Christmas lights, candy canes, sweater patterns... they are all repeating patterns!'],
+     ['Em tìm thấy mẫu lặp lại nào trong lớp học? Kể cho bạn bên cạnh nghe nhé!','What repeating patterns can you spot in the classroom? Tell your neighbor!']],
+  vis:patternsVis}
+];
+function renderHow(){howTok++;const tok=howTok,s=HOW[howI],vis=$('#howVis'),txt=$('#howTxt');vis.innerHTML='';txt.classList.toggle('small',!!s.small);
+  txt.innerHTML=`<span class="stepno">${s.no}</span><h2>${s.vi}<span class="en">${s.en}</span></h2>`+
+    s.p.map(([v,e])=>`<p>${v}<span class="en">${e}</span></p>`).join('')+
+    (s.safe?`<div class="safety">⚠ ${s.safe[0]}<span class="en">${s.safe[1]}</span></div>`:'')+(s.extra||'');
+  s.vis(vis,tok);if(s.after)s.after(tok);
+  $('#howDots').innerHTML=HOW.map((_,i)=>`<span class="${i===howI?'on':''}" data-i="${i}"></span>`).join('');
+  $('#howPrev').style.visibility=howI?'visible':'hidden';
+  $('#howNext').innerHTML=howI===HOW.length-1?'Làm bông tuyết thôi! →<span class="en">Let\'s make snowflakes!</span>':'Tiếp →<span class="en">Next</span>';}
+function howGo(d){if(d>0&&howI===HOW.length-1){show('maker');return;}howI=Math.max(0,Math.min(HOW.length-1,howI+d));renderHow();}
+$('#howPrev').onclick=()=>howGo(-1);$('#howNext').onclick=()=>howGo(1);
+$('#howDots').addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d){howI=+d.dataset.i;renderHow();}});
+document.addEventListener('keydown',e=>{if(!$('#howto').classList.contains('active')||e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();howGo(1);}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();howGo(-1);}});
+
+/* ---------- init ---------- */
+defaultFlakes=TARGETS.map(t=>renderFlake(t.cuts,'#ffffff',240));
+buildDetList();drawThumbs();renderAll();
+})();
+</script>
+</body>
+</html>
